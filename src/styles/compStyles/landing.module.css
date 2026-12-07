@@ -1,73 +1,37 @@
+@reference "../globals.css";
+
 .buttonStyle {
-  @apply ml-5 mt-5 relative z-0 flex items-center justify-center gap-2 overflow-hidden rounded-md border-[2px] w-[485px] h-[50px] 
-  
-   border-[#C4C4C4] hover:border-cw-background bg-[#C4C4C4] px-4 py-2 font-poppins text-xl
-   text-cw-background transition-all duration-500
-  
-    
-  
-    before:absolute before:inset-0
-  
-    before:-z-10 before:translate-x-[150%]
-  
-    before:translate-y-[150%] before:scale-[2.5]
-  
-    before:rounded-[100%] before:bg-cw-background
-  
-    before:transition-transform before:duration-1000
-  
-    before:content-[""]
-  
-  
-    hover:scale-105 hover:text-white
-  
-    hover:before:translate-x-[0%]
-  
-    hover:before:translate-y-[0%]
-  
-    active:scale-95;
+  @apply lg:ml-5 mt-5 relative z-0 flex items-center justify-center gap-2 overflow-hidden rounded-md border-[2px] w-full sm:w-[485px] max-w-full h-[50px] border-[#C4C4C4] hover:border-cw-background bg-[#C4C4C4] px-4 py-2 font-poppins text-lg sm:text-xl text-cw-background transition-[transform,color,border-color] duration-500 before:absolute before:inset-0 before:-z-10 before:translate-x-[150%] before:translate-y-[150%] before:scale-[2.5] before:rounded-[100%] before:bg-cw-background before:transition-transform before:duration-1000 before:content-[""] hover:scale-[1.02] sm:hover:scale-105 hover:text-white hover:before:translate-x-[0%] hover:before:translate-y-[0%] active:scale-95;
 }
 
-/* .textStyle {
-  @apply font-cookWiz text-[70px] text-cw-primary;
-} */
-
 .textStyle2 {
-  @apply font-poppins text-[1.5rem] text-cw-primary;
+  @apply font-poppins text-base sm:text-xl lg:text-[1.5rem] leading-relaxed lg:leading-normal text-cw-primary;
 }
 
 .textStyleList {
-  @apply font-poppins text-[1.3rem] text-cw-primary flex justify-between;
+  @apply font-poppins text-base sm:text-lg lg:text-[1.3rem] text-cw-primary grid grid-cols-1 md:grid-cols-2 lg:flex lg:justify-between gap-6 lg:gap-0;
 }
 
 .textStyleCenter {
-  @apply font-poppins text-[1.8rem] text-cw-primary text-center font-semibold;
+  @apply font-poppins text-xl sm:text-2xl lg:text-[1.8rem] text-cw-primary text-center font-semibold;
 }
 
 .textPassword {
-  @apply font-cookWiz text-[60px] text-cw-primary;
+  @apply font-cookWiz text-4xl sm:text-[60px] text-cw-primary;
 }
 
 .cardLayout {
-  @apply w-[240px] h-[380px] bg-cw-secondary rounded-xl flex flex-col items-center;
+  @apply w-full min-h-[240px] sm:min-h-[300px] xl:w-[240px] xl:h-[380px] bg-cw-secondary rounded-xl flex flex-col items-center justify-center p-6 xl:p-0;
 }
 
-/* .textQuestion {
-  @apply font-cookWiz text-[70px] text-cw-primary leading-10 mb-10;
-} */
-
 .textQuestion2 {
-  @apply font-poppins text-[1.8rem] text-cw-primary leading-10 mb-4 font-bold;
+  @apply font-poppins text-lg sm:text-2xl lg:text-[1.8rem] text-cw-primary leading-snug lg:leading-10 mb-2 sm:mb-4 font-bold;
 }
 
 .textAnswer2 {
-  @apply font-poppins text-[1.3rem] text-cw-primary leading-10 ml-4 mt-1 mb-10;
+  @apply font-poppins text-base sm:text-lg lg:text-[1.3rem] text-cw-primary leading-relaxed lg:leading-10 sm:ml-4 mt-1 mb-8 lg:mb-10;
 }
 
-/* .textAnswer {
-  @apply font-cookWiz text-[60px] text-cw-primary leading-10 ml-10 mt-5 mb-10;
-} */
-
 .texttest {
-  @apply text-[60px] font-cookWiz text-cw-primary;
+  @apply text-4xl sm:text-[60px] font-cookWiz text-cw-primary;
 }

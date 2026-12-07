@@ -1,14 +1,77 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: light --default;
+}
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@theme {
+  --breakpoint-scbreakpoint: 1450px;
+  --color-cw-background: #261f1d;
+  --color-cw-primary: #6f645d;
+  --color-cw-secondary: #dad0c4;
+  --color-cw-tertiary: #a69990;
+  --color-neutral-50: #fafafa;
+  --color-neutral-500: #737373;
+  --font-cookWiz: "cookwiz", cursive;
+  --font-poppins: "poppins", sans-serif;
+}
 
 @font-face {
   font-family: "cookwiz";
   src: url(../static/font/cookWiz.woff2);
+  font-display: swap;
 }
 
 @font-face {
   font-family: "poppins";
   src: url(../static/font/Poppins-Regular.ttf);
+  font-display: swap;
+}
+
+:root {
+  --color-base-content: oklch(27.8078% 0.029596 256.8479);
+}
+
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: #e5e7eb;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid #4a654b;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}
+
+@utility legacy-input {
+  flex-shrink: 1;
+  height: 3rem;
+  padding-inline: 1rem;
+  line-height: 2;
+  border-radius: 0.5rem;
+  background-color: #fff;
 }
