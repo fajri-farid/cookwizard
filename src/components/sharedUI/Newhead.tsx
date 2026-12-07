@@ -39,9 +39,6 @@ export const Newhead = async () => {
                 <Link href="/login" className={HeaderStyle.submenu}>
                   Login
                 </Link>
-                <Link href="/register" className={HeaderStyle.submenu}>
-                  Register
-                </Link>
               </div>
             )}
           </div>
