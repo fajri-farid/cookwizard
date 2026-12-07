@@ -13,15 +13,15 @@ export const recipeSchema = z.object({
 
 export const draftSchema = z.object({ id: z.uuid(), recipe: recipeSchema });
 
-export type Recipe = z.infer<typeof recipeSchema>;
-export type RecipeDraft = z.infer<typeof draftSchema>;
+export const clarificationSchema = z.object({
+  status: z.literal("clarification"),
+  question: z.string().trim().min(1).max(240).endsWith("?"),
+});
 
-export function parseGeneratedRecipe(text: string | undefined) {
-  if (!text) return null;
-  try {
-    const result = recipeSchema.safeParse(JSON.parse(text));
-    return result.success ? result.data : null;
-  } catch {
-    return null;
-  }
-}
+export const generationResultSchema = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("recipe"), data: draftSchema }),
+  clarificationSchema,
+  z.object({ status: z.literal("blocked"), message: z.string().trim().min(1).max(240) }),
+]);
+
+export type GenerationResult = z.infer<typeof generationResultSchema>;

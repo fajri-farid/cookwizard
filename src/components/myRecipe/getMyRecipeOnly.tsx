@@ -64,8 +64,7 @@ export const MyRecipeComponent = ({
               <p className="mt-5 font-poppins text-lg font-semibold sm:text-[1.3rem]">Bahan:</p>
               <div className="mt-2 space-y-1.5">
                 {recipe.ingredients
-                  .join("\n")
-                  .split(", ")
+                  .flatMap((ingredient) => ingredient.split(", "))
                   .map((ingredient, index) => (
                     // biome-ignore lint/suspicious/noArrayIndexKey: Ingredients may repeat and stay in their original order.
                     <p className="break-words font-poppins text-base sm:text-[1.2rem]" key={index}>
@@ -78,14 +77,14 @@ export const MyRecipeComponent = ({
                   <p className="mt-8 mb-3 font-poppins text-lg font-semibold sm:text-[1.3rem]">
                     Tahapan:
                   </p>
-                  <div className="space-y-2">
+                  <ol className="list-decimal space-y-2 pl-6">
                     {recipe.recipe.map((step, index) => (
                       // biome-ignore lint/suspicious/noArrayIndexKey: Steps stay in their original order.
-                      <p className="break-words font-poppins text-base leading-relaxed sm:text-[1.2rem]" key={index}>
-                        {step}
-                      </p>
+                      <li className="break-words font-poppins text-base leading-relaxed sm:text-[1.2rem]" key={index}>
+                        {step.replace(/^\s*\d+[.)]\s+/u, "")}
+                      </li>
                     ))}
-                  </div>
+                  </ol>
                 </div>
               )}
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">

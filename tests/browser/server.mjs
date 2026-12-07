@@ -16,11 +16,17 @@ const user = {
   },
   created_at: "2026-01-01T00:00:00Z",
 };
-const recipe = {
-  dishTitle: "Tempe Kecap",
-  desc: "Tempe tumis dengan kecap.",
-  ingredients: ["Tempe", "Kecap"],
-  recipe: ["Tumis tempe.", "Tambahkan kecap."],
+const defaultGeneration = {
+  status: "recipe",
+  recipe: {
+    dishTitle: "Tempe Kecap",
+    desc: "Tempe tumis dengan kecap.",
+    ingredients: [
+      { name: "tempe", amount: 1, unit: "papan" },
+      { name: "kecap", amount: 2, unit: "sdm" },
+    ],
+    steps: ["Tumis {1} di wajan antilengket.", "Tambahkan {2}."],
+  },
 };
 
 const recipes = new Map();
@@ -30,6 +36,9 @@ let recipeReadFails = false;
 let profileReadFails = false;
 let retryAfter = 0;
 let timeoutGeneration = false;
+let generationResult = defaultGeneration;
+let generationFinishReason = "STOP";
+let generationInput = null;
 let generationCalls = 0;
 let quotaCalls = 0;
 let refreshCalls = 0;
@@ -80,12 +89,16 @@ async function handle(request, response) {
       profileReadFails = options.profileReadFails ?? false;
       retryAfter = options.retryAfter ?? 0;
       timeoutGeneration = options.timeoutGeneration ?? false;
+      generationResult = options.generationResult ?? defaultGeneration;
+      generationFinishReason = options.generationFinishReason ?? "STOP";
+      generationInput = null;
       generationCalls = quotaCalls = refreshCalls = saveCalls = 0;
     }
     return json(response, 200, {
       recipes: recipes.size,
       profile,
       generationCalls,
+      generationInput,
       quotaCalls,
       refreshCalls,
       saveCalls,
@@ -126,12 +139,25 @@ async function handle(request, response) {
   }
   if (pathname.endsWith(":generateContent")) {
     generationCalls++;
+    const payload = await body(request);
+    generationInput = JSON.parse(payload.contents[0].parts[0].text);
+    if (!payload.generationConfig?.responseJsonSchema?.properties?.result?.anyOf) {
+      return json(response, 400, { error: { message: "Expected structured recipe response" } });
+    }
     if (timeoutGeneration) {
       // Leave the response open so the real SDK must abort at its configured deadline.
       return;
     }
     return json(response, 200, {
-      candidates: [{ content: { role: "model", parts: [{ text: JSON.stringify(recipe) }] } }],
+      candidates: [
+        {
+          finishReason: generationFinishReason,
+          content: {
+            role: "model",
+            parts: [{ text: JSON.stringify({ result: generationResult }) }],
+          },
+        },
+      ],
     });
   }
   if (!token || request.headers.authorization !== `Bearer ${token}`) {

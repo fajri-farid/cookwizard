@@ -56,6 +56,10 @@ test("first Google sign-in creates a profile and allows recipe saves without edi
 
   await page.goto("/my-recipe");
   await expect(page.getByRole("heading", { name: "Tempe Kecap", exact: true })).toHaveCount(1);
+  await expect(page.getByText("1 papan tempe", { exact: true })).toBeVisible();
+  await expect(page.getByText("2 sdm kecap", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Tampilkan Semua" }).click();
+  await expect(page.getByRole("listitem").filter({ hasText: /^Tambahkan kecap\.$/ })).toBeVisible();
 });
 
 test("a username collision opens profile completion with the Google name and avatar", async ({
@@ -175,6 +179,129 @@ test("blank input and exhausted quota skip Gemini", async ({ page, request }) =>
   expect(limited.status()).toBe(429);
   expect(limited.headers()["retry-after"]).toBe("75");
   expect(await fixtureState(request)).toMatchObject({ generationCalls: 0, quotaCalls: 1 });
+});
+
+test("clarification and quota feedback preserve the current input and clear the previous draft", async ({
+  page,
+  request,
+}) => {
+  await login(page);
+  await generate(page);
+  await resetFixture(request, {
+    generationResult: { status: "clarification", question: "Bumbu apa saja yang tersedia?" },
+  });
+
+  const input = page.getByPlaceholder("seperti: ayam, telur, tomat");
+  const submit = page.getByRole("button", { name: "Buat Resep", exact: true });
+  await input.fill("bumbu dapur");
+  await submit.click();
+  await expect(page.getByText("Bumbu apa saja yang tersedia?")).toBeVisible();
+  await expect(input).toHaveValue("bumbu dapur");
+  await expect(page.getByRole("button", { name: "Simpan Resep" })).toHaveCount(0);
+
+  await resetFixture(request, { retryAfter: 75 });
+  await input.fill("2 telur, 1 tomat, tanpa minyak");
+  await submit.click();
+  await expect(
+    page.getByText("Batas pembuatan resep tercapai. Coba lagi dalam 2 menit."),
+  ).toBeVisible();
+  await expect(input).toHaveValue("2 telur, 1 tomat, tanpa minyak");
+  await expect(page.getByRole("button", { name: "Simpan Resep" })).toHaveCount(0);
+});
+
+test("generation enforces available ingredients, known restrictions, and explicit quantities", async ({
+  page,
+  request,
+}) => {
+  await login(page);
+  const bahan = "2 telur, 1 tomat, tanpa minyak";
+  const api = (input) => page.request.post("/api/v1/ai", { data: { bahan: input } });
+  const recipe = {
+    dishTitle: "Telur Tomat",
+    desc: "Telur matang dengan tomat.",
+    ingredients: [
+      { name: "telur", amount: 2, unit: "butir" },
+      { name: "tomat", amount: 1, unit: "buah" },
+    ],
+    steps: ["Iris {2}.", "Masak {1} dan {2} hingga telur matang di wajan antilengket."],
+  };
+  const useRecipe = (value) =>
+    resetFixture(request, { generationResult: { status: "recipe", recipe: value } });
+
+  await useRecipe(recipe);
+  const success = await api(bahan);
+  expect(success.status()).toBe(200);
+  expect(await success.json()).toMatchObject({
+    status: "recipe",
+    data: {
+      recipe: {
+        ingredients: ["2 butir telur", "1 buah tomat"],
+        recipe: ["Iris tomat.", recipe.steps[1].replace("{1}", "telur").replace("{2}", "tomat")],
+      },
+    },
+  });
+  expect(await fixtureState(request)).toMatchObject({ generationInput: { bahan } });
+
+  await useRecipe({
+    ...recipe,
+    ingredients: [{ ...recipe.ingredients[0], amount: 3 }, recipe.ingredients[1]],
+  });
+  const overStock = await api(bahan);
+  expect(overStock.status()).toBe(502);
+  expect(await overStock.json()).not.toHaveProperty("data");
+
+  await useRecipe({ ...recipe, steps: [...recipe.steps, "Tambahkan saus tiram."] });
+  expect((await api(bahan)).status()).toBe(502);
+
+  await useRecipe({ ...recipe, steps: ["Iris {2}.", "Masak 3 butir {1} hingga matang."] });
+  expect((await api(bahan)).status()).toBe(502);
+
+  await useRecipe({
+    dishTitle: "Tempe Kecap",
+    desc: "Tempe kecap.",
+    ingredients: [{ name: "tempe", amount: 1, unit: "papan" }],
+    steps: ["Panggang {1}."],
+  });
+  const conflict = await api("tempe, kecap, alergi kedelai");
+  expect(await conflict.json()).toMatchObject({ status: "blocked" });
+  const singleIngredient = await api("tempe");
+  expect(await singleIngredient.json()).toMatchObject({ status: "recipe" });
+  const singleIngredientWithRestriction = await api("tempe, tanpa kecap");
+  expect(await singleIngredientWithRestriction.json()).toMatchObject({ status: "recipe" });
+});
+
+test("unsafe food and incomplete generation offer no draft to save", async ({ page, request }) => {
+  await login(page);
+  const input = page.getByPlaceholder("seperti: ayam, telur, tomat");
+  const bahan = "nasi sisa yang dibiarkan semalaman di meja";
+  await input.fill(bahan);
+  await page.getByRole("button", { name: "Buat Resep", exact: true }).click();
+  await expect(page.getByText(/Ada bahan yang berisiko/)).toBeVisible();
+  await expect(input).toHaveValue(bahan);
+  await expect(page.getByRole("button", { name: "Simpan Resep" })).toHaveCount(0);
+  expect(await fixtureState(request)).toMatchObject({ generationCalls: 0, quotaCalls: 0 });
+
+  await resetFixture(request, {
+    generationResult: {
+      status: "recipe",
+      recipe: {
+        dishTitle: "Ayam",
+        desc: "Hasil tiruan untuk pengujian.",
+        ingredients: [{ name: "ayam", amount: 1, unit: "potong" }],
+        steps: ["Sajikan {1} mentah."],
+      },
+    },
+  });
+  const unsafeOutput = await page.request.post("/api/v1/ai", { data: { bahan: "ayam mentah" } });
+  expect(await unsafeOutput.json()).toEqual({
+    status: "blocked",
+    message: "Cara memasak pada hasil ini berisiko. Coba buat ulang resep.",
+  });
+
+  await resetFixture(request, { generationFinishReason: "MAX_TOKENS" });
+  const incomplete = await page.request.post("/api/v1/ai", { data: { bahan: "tempe, kecap" } });
+  expect(incomplete.status()).toBe(502);
+  expect(await incomplete.json()).toEqual({ error: "Pembuatan resep belum selesai. Coba lagi." });
 });
 
 test("Gemini timeout returns a recoverable error without retrying the upstream call", async ({

@@ -1,12 +1,18 @@
-import { GoogleGenAI } from "@google/genai";
+import { BlockedReason, FinishReason, GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { getSupabaseEnv } from "@/lib/env";
 import { ensureGoogleProfile } from "@/lib/google-profile";
-import { ingredientInput, parseGeneratedRecipe } from "@/lib/recipe";
+import { type GenerationResult, ingredientInput } from "@/lib/recipe";
+import { hasUnsafeFood } from "@/lib/recipe-context";
+import { blockedRecipe, modelResultJsonSchema, validateModelResult } from "@/lib/recipe-generation";
 import { recipeSystemPrompt, recipeUserPrompt } from "@/lib/recipe-prompt";
 import { getSession } from "@/lib/supabase/server";
 
 export const maxDuration = 35;
+
+function outcome(result: GenerationResult) {
+  return NextResponse.json(result, { headers: { "Cache-Control": "no-store" } });
+}
 
 function fail(message: string, status: number, retryAfter?: number) {
   const headers = new Headers({ "Cache-Control": "no-store" });
@@ -65,6 +71,9 @@ export async function POST(request: Request) {
   if (profile.error) return fail("Profil belum bisa dimuat. Coba lagi.", 503);
   if (!profile.data?.username) return fail("Isi username sebelum membuat resep.", 403);
 
+  const { bahan } = parsed.data;
+  if (hasUnsafeFood(bahan)) return outcome(blockedRecipe("unsafe_ingredient"));
+
   const { data: retryAfter, error } = await session.supabase.rpc("consume_recipe_generation");
   if (error || typeof retryAfter !== "number") {
     console.error("Recipe quota check failed", error?.code);
@@ -81,21 +90,31 @@ export async function POST(request: Request) {
     });
     const response = await gemini.models.generateContent({
       model: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
-      contents: recipeUserPrompt(parsed.data.bahan),
+      contents: recipeUserPrompt(bahan),
       config: {
         systemInstruction: recipeSystemPrompt,
         responseMimeType: "application/json",
+        responseJsonSchema: modelResultJsonSchema,
         maxOutputTokens: 4096,
       },
     });
 
-    const recipe = parseGeneratedRecipe(response.text);
-    if (!recipe) return fail("Resep belum bisa dibuat. Coba perjelas atau tambahkan bahanmu.", 422);
+    const blockReason = response.promptFeedback?.blockReason;
+    const finishReason = response.candidates?.[0]?.finishReason;
+    if (
+      (blockReason && blockReason !== BlockedReason.BLOCKED_REASON_UNSPECIFIED) ||
+      finishReason === FinishReason.SAFETY
+    ) {
+      return fail("Permintaan ini belum bisa diproses. Tulis bahan makanan yang kamu miliki.", 422);
+    }
+    if (finishReason !== FinishReason.STOP) {
+      return fail("Pembuatan resep belum selesai. Coba lagi.", 502);
+    }
 
-    return NextResponse.json(
-      { data: { id: crypto.randomUUID(), recipe } },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+    const result = validateModelResult(response.text, bahan);
+    if (!result)
+      return fail("Hasil resep belum sesuai dengan bahan atau aturan masak. Coba buat lagi.", 502);
+    return outcome(result);
   } catch (error) {
     console.error("Gemini generation failed", error instanceof Error ? error.name : "UnknownError");
     return fail("Gemini sedang tidak merespons. Coba lagi sebentar.", 502);
