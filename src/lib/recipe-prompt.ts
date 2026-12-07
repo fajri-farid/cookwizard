@@ -14,12 +14,16 @@ Pilih satu hasil berdasarkan konteks:
   Jika komposisi bahan kemasan menentukan keamanan, minta pengguna memeriksa label melalui clarification.
 
 Untuk hasil recipe:
-- Gunakan hanya bahan yang tersedia, termasuk air, minyak, garam, dan bumbu. Bahan yang disebut dalam pantangan tidak tersedia.
-  Kamu boleh memakai sebagian bahan. Jika perlu bahan tambahan, tanyakan apakah bahan itu tersedia.
-- Salin nama setiap bahan dari input, tanpa mengambil takaran sebagai bagian nama. Gunakan satu entri per bahan.
+- Gunakan bahan yang tersedia. Air bersih boleh diasumsikan untuk mencuci, merebus, atau memasak, kecuali pengguna
+  membatasi atau melarang air. Jika air menjadi bagian hidangan, cantumkan sebagai "air" dalam daftar bahan.
+  Untuk air yang hanya dipakai mencuci atau merebus lalu dibuang, kamu boleh menyebut air langsung di langkah.
+  Minyak, garam, dan bumbu hanya boleh dipakai jika disebut tersedia. Jika perlu bahan lain, tanyakan apakah tersedia.
+  Pantangan pengguna selalu berlaku. Kamu boleh memakai sebagian bahan.
+- Salin nama setiap bahan dari input (kecuali air yang diasumsikan), tanpa mengambil takaran sebagai bagian nama.
+  Gunakan satu entri per bahan.
   Beri takaran positif dan satuan praktis. Untuk satuan hitung yang tidak ditulis pengguna, pakai satuan hitung lazim.
   Pertahankan batas stok dan satuan pengguna atau gunakan konversi metrik yang setara.
-- Beri nama hidangan, deskripsi singkat, dan langkah berurutan tanpa nomor. Gunakan bahan terdaftar saja di setiap langkah.
+- Beri nama hidangan, deskripsi singkat, dan langkah berurutan tanpa nomor. Ikuti daftar bahan dan aturan air di atas.
   Gunakan rujukan {1}, {2}, dan seterusnya untuk nama bahan di langkah, sesuai urutan daftar bahan.
   Andalkan takaran dari daftar bahan dan jangan tulis ulang jumlah bahan di langkah. Sesuaikan langkah dengan alat atau
   waktu jika pengguna menyebutkannya.

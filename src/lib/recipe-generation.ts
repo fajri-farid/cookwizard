@@ -5,6 +5,7 @@ import { clarificationSchema, recipeSchema } from "./recipe";
 import {
   fitsStock,
   hasUndeclaredIngredient,
+  isPlainWater,
   readRecipeContext,
   recipeUnit,
   usesExcludedIngredient,
@@ -77,31 +78,40 @@ const quantityFormat = new Intl.NumberFormat("id-ID", {
 });
 
 export function validateModelResult(text: string | undefined, input: string) {
-  if (!text) return null;
+  if (!text) return { status: "invalid", reason: "empty_response" } as const;
   let payload: unknown;
   try {
     payload = JSON.parse(text);
   } catch {
-    return null;
+    return { status: "invalid", reason: "invalid_json" } as const;
   }
   const result = modelResponseSchema.safeParse(payload);
-  if (!result.success) return null;
+  if (!result.success) return { status: "invalid", reason: "invalid_response_schema" } as const;
   const outcome = result.data.result;
   if (outcome.status === "blocked") return blockedRecipe(outcome.reason);
   if (outcome.status === "clarification") return outcome;
 
   const { dishTitle, desc, ingredients, steps } = outcome.recipe;
-  const { available, excluded } = readRecipeContext(input);
+  const { available, excluded, implicitWater } = readRecipeContext(input);
   const names = ingredients.map((ingredient) => words(ingredient.name));
-  if (new Set(names).size !== names.length) return null;
+  if (new Set(names).size !== names.length)
+    return { status: "invalid", reason: "duplicate_ingredient" } as const;
   if (ingredients.some(({ name }) => usesExcludedIngredient(name, excluded))) {
     return blockedRecipe("allergy_conflict");
   }
 
   const ingredientsForDisplay: string[] = [];
+  if (implicitWater && ingredients.every(({ name }) => isPlainWater(name))) {
+    return { status: "invalid", reason: "ingredient_stock_mismatch" } as const;
+  }
   for (const { name, amount, unit } of ingredients) {
     const normalizedUnit = recipeUnit(unit);
-    if (!normalizedUnit || !fitsStock(name, amount, normalizedUnit, available)) return null;
+    if (!normalizedUnit) return { status: "invalid", reason: "unsupported_unit" } as const;
+    if (
+      !(implicitWater && isPlainWater(name)) &&
+      !fitsStock(name, amount, normalizedUnit, available)
+    )
+      return { status: "invalid", reason: "ingredient_stock_mismatch" } as const;
     ingredientsForDisplay.push(`${quantityFormat.format(amount)} ${normalizedUnit} ${name}`);
   }
 
@@ -115,15 +125,14 @@ export function validateModelResult(text: string | undefined, input: string) {
       return ingredient.name;
     }),
   );
-  if (used.size !== ingredients.length || recipe.some((step) => /[{}]/u.test(step))) return null;
+  if (used.size !== ingredients.length || recipe.some((step) => /[{}]/u.test(step)))
+    return { status: "invalid", reason: "invalid_step_reference" } as const;
   const inlineQuantity =
     /\b(?:\d+(?:[.,/]\d+)?|setengah)\s*(?:(?:g|gr|gram|kg|ml|liter|butir|buah|siung|potong|sdm|sdt)\s+)?\{\d+\}/iu;
-  if (
-    steps.some(
-      (step) => inlineQuantity.test(step) || hasUndeclaredIngredient(step, names, excluded),
-    )
-  )
-    return null;
+  if (steps.some((step) => inlineQuantity.test(step)))
+    return { status: "invalid", reason: "quantity_in_step" } as const;
+  if (steps.some((step) => hasUndeclaredIngredient(step, names, excluded, implicitWater)))
+    return { status: "invalid", reason: "undeclared_ingredient_in_step" } as const;
 
   const unsafeServing =
     /\b(?:sajikan|hidangkan|makan|konsumsi)\s+(?:(?:ayam|unggas|bebek|daging|telur|ikan|udang)\s+)?(?:secara\s+)?(?:mentah|setengah matang|tanpa dimasak)\b/u;
@@ -143,7 +152,7 @@ export function validateModelResult(text: string | undefined, input: string) {
         /\b74 c\b/u.test(normalized)
       );
     });
-    if (!cooked) return null;
+    if (!cooked) return { status: "invalid", reason: "missing_poultry_cooking_step" } as const;
   }
 
   const formatted = recipeSchema.safeParse({
@@ -152,6 +161,6 @@ export function validateModelResult(text: string | undefined, input: string) {
     ingredients: ingredientsForDisplay,
     recipe,
   });
-  if (!formatted.success) return null;
+  if (!formatted.success) return { status: "invalid", reason: "invalid_formatted_recipe" } as const;
   return { status: "recipe" as const, data: { id: crypto.randomUUID(), recipe: formatted.data } };
 }

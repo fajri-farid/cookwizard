@@ -112,8 +112,22 @@ export async function POST(request: Request) {
     }
 
     const result = validateModelResult(response.text, bahan);
-    if (!result)
-      return fail("Hasil resep belum sesuai dengan bahan atau aturan masak. Coba buat lagi.", 502);
+    if (result.status === "invalid") {
+      console.warn("Recipe validation rejected Gemini response", { reason: result.reason });
+      const invalidFormat = [
+        "empty_response",
+        "invalid_json",
+        "invalid_response_schema",
+        "invalid_step_reference",
+        "invalid_formatted_recipe",
+      ].includes(result.reason);
+      return fail(
+        invalidFormat
+          ? "Hasil dari asisten resep belum bisa ditampilkan. Tekan Buat Resep untuk mencoba lagi."
+          : "Hasil resep belum cocok dengan bahan atau batasanmu. Coba buat lagi atau perjelas daftar bahan.",
+        502,
+      );
+    }
     return outcome(result);
   } catch (error) {
     console.error("Gemini generation failed", error instanceof Error ? error.name : "UnknownError");

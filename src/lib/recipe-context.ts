@@ -109,7 +109,15 @@ export function readRecipeContext(input: string) {
       }
     }
   }
-  return { available, excluded };
+  const implicitWater =
+    !available.some((clause) =>
+      includesWords(words(clause).replace(/\bair fryer\b/gu, ""), "air"),
+    ) && !usesExcludedIngredient("air", excluded);
+  return { available, excluded, implicitWater };
+}
+
+export function isPlainWater(name: string) {
+  return /^air(?: bersih| minum| matang| mineral)?$/u.test(words(name));
 }
 
 export function usesExcludedIngredient(ingredient: string, excluded: string[]) {
@@ -119,6 +127,11 @@ export function usesExcludedIngredient(ingredient: string, excluded: string[]) {
 
 const commonIngredients = [
   "air",
+  "air kelapa",
+  "air jeruk",
+  "air lemon",
+  "air asam",
+  "air soda",
   "minyak",
   "garam",
   "gula",
@@ -149,13 +162,19 @@ const commonIngredients = [
   "kacang tanah",
 ];
 
-export function hasUndeclaredIngredient(step: string, ingredients: string[], excluded: string[]) {
+export function hasUndeclaredIngredient(
+  step: string,
+  ingredients: string[],
+  excluded: string[],
+  implicitWater: boolean,
+) {
   const positive = readRecipeContext(step).available.join(" ");
   const instruction = words(positive).replace(/\b(?:air fryer|air dari|air yang keluar)\b/gu, "");
   return (
     excluded.some((name) => includesWords(instruction, name)) ||
     commonIngredients.some(
       (name) =>
+        (name !== "air" || !implicitWater) &&
         includesWords(instruction, name) &&
         !ingredients.some((ingredient) => includesWords(ingredient, name)),
     )
@@ -167,8 +186,12 @@ export function recipeUnit(unit: string) {
 }
 
 export function fitsStock(name: string, amount: number, unit: string, available: string[]) {
-  const ingredient = words(name);
-  const clauses = available.filter((clause) => includesWords(words(clause), ingredient));
+  const plainWater = isPlainWater(name);
+  const ingredient = plainWater ? "air" : words(name);
+  const stockClauses = plainWater
+    ? available.map((clause) => clause.replace(/\bair (?:bersih|minum|matang|mineral)\b/gu, "air"))
+    : available;
+  const clauses = stockClauses.filter((clause) => includesWords(words(clause), ingredient));
   if (!clauses.length) return false;
 
   const ingredientPattern = ingredient.split(" ").map(RegExp.escape).join("[\\s-]+");

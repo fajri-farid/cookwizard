@@ -209,6 +209,40 @@ test("clarification and quota feedback preserve the current input and clear the 
   await expect(page.getByRole("button", { name: "Simpan Resep" })).toHaveCount(0);
 });
 
+test("generation shows progress while waiting and keeps input when the server returns an unexpected error", async ({
+  page,
+}) => {
+  await login(page);
+  await generate(page);
+  let finishRequest;
+  const pending = new Promise((resolve) => {
+    finishRequest = resolve;
+  });
+  await page.route("**/api/v1/ai", async (route) => {
+    await pending;
+    await route.fulfill({ status: 502, contentType: "text/html", body: "Bad Gateway" });
+  });
+  const input = page.getByPlaceholder("seperti: ayam, telur, tomat");
+  await input.fill("tahu, wortel");
+  await page.getByRole("button", { name: "Buat Resep", exact: true }).click();
+  try {
+    await expect(page.getByRole("button", { name: "Sedang membuat resep…" })).toBeDisabled();
+    await expect(
+      page.getByText("Kami sedang membuat resep dari bahanmu.", { exact: false }),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: "Simpan Resep" })).toHaveCount(0);
+  } finally {
+    finishRequest();
+  }
+  await expect(
+    page.getByText("Layanan resep sedang bermasalah. Coba lagi sebentar lagi."),
+  ).toBeVisible();
+  await expect(input).toHaveValue("tahu, wortel");
+  await page.getByRole("button", { name: "Edit daftar bahan" }).click();
+  await expect(input).toBeFocused();
+  await expect(page.getByRole("button", { name: "Buat Resep", exact: true })).toBeEnabled();
+});
+
 test("generation enforces available ingredients, known restrictions, and explicit quantities", async ({
   page,
   request,
@@ -241,6 +275,25 @@ test("generation enforces available ingredients, known restrictions, and explici
     },
   });
   expect(await fixtureState(request)).toMatchObject({ generationInput: { bahan } });
+
+  const withBoilingWater = {
+    ...recipe,
+    steps: ["Rebus {1} dalam air hingga matang.", "Iris {2} dan sajikan bersama {1}."],
+  };
+  await useRecipe(withBoilingWater);
+  expect((await api(bahan)).status()).toBe(200);
+  expect((await api(`${bahan}, tanpa air`)).status()).toBe(502);
+
+  await useRecipe({
+    ...recipe,
+    ingredients: [...recipe.ingredients, { name: "air", amount: 300, unit: "ml" }],
+    steps: ["Didihkan {3}. Masak {1} hingga matang, lalu tambahkan {2}."],
+  });
+  expect((await api(bahan)).status()).toBe(200);
+  expect((await api(`${bahan}, air bersih 200 ml`)).status()).toBe(502);
+
+  await useRecipe({ ...recipe, steps: ["Iris {2}.", "Masak {1} dan {2} dengan sedikit minyak."] });
+  expect((await api(bahan)).status()).toBe(502);
 
   await useRecipe({
     ...recipe,
