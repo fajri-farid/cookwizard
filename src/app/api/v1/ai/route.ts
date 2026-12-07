@@ -1,6 +1,7 @@
 import { GoogleGenAI } from "@google/genai";
 import { NextResponse } from "next/server";
 import { getSupabaseEnv } from "@/lib/env";
+import { ensureGoogleProfile } from "@/lib/google-profile";
 import { ingredientInput, parseGeneratedRecipe } from "@/lib/recipe";
 import { recipeSystemPrompt, recipeUserPrompt } from "@/lib/recipe-prompt";
 import { getSession } from "@/lib/supabase/server";
@@ -60,6 +61,10 @@ export async function POST(request: Request) {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) return fail("Layanan resep belum siap.", 503);
 
+  const profile = await ensureGoogleProfile(session.supabase, session.userId, session.displayName);
+  if (profile.error) return fail("Profil belum bisa dimuat. Coba lagi.", 503);
+  if (!profile.data?.username) return fail("Isi username sebelum membuat resep.", 403);
+
   const { data: retryAfter, error } = await session.supabase.rpc("consume_recipe_generation");
   if (error || typeof retryAfter !== "number") {
     console.error("Recipe quota check failed", error?.code);
@@ -70,7 +75,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    const gemini = new GoogleGenAI({ apiKey, httpOptions: { timeout: 25_000 } });
+    const gemini = new GoogleGenAI({
+      apiKey,
+      httpOptions: { timeout: 25_000, retryOptions: { attempts: 1 } },
+    });
     const response = await gemini.models.generateContent({
       model: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
       contents: recipeUserPrompt(parsed.data.bahan),

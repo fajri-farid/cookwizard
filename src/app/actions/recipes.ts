@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import type { FormState } from "@/lib/form-state";
+import { ensureGoogleProfile } from "@/lib/google-profile";
 import { draftSchema } from "@/lib/recipe";
 import { getSession } from "@/lib/supabase/server";
 
@@ -17,6 +18,11 @@ export async function saveRecipe(draft: unknown): Promise<FormState> {
 
   const { id, recipe } = parsed.data;
   const { supabase, userId } = session;
+  const profile = await ensureGoogleProfile(supabase, userId, session.displayName);
+  if (profile.error) return { kind: "error", message: "Profil belum bisa dimuat. Coba lagi." };
+  if (!profile.data?.username)
+    return { kind: "error", message: "Isi username sebelum menyimpan resep." };
+
   const { error } = await supabase.from("recipes").insert({
     id,
     title: recipe.dishTitle,

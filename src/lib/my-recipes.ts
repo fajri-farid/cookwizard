@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getSession } from "@/lib/supabase/server";
+import type { getSession } from "@/lib/supabase/server";
 
 export type LegacyRecipe = {
   id: string;
@@ -10,10 +10,9 @@ export type LegacyRecipe = {
   recipe: string[];
 };
 
-export async function readMyRecipes(): Promise<LegacyRecipe[]> {
-  const session = await getSession();
-  if (!session) return [];
-
+export async function readMyRecipes(
+  session: NonNullable<Awaited<ReturnType<typeof getSession>>>,
+): Promise<{ recipes: LegacyRecipe[]; loadFailed: boolean }> {
   const batchSize = 1000;
   const recipes: LegacyRecipe[] = [];
   for (let offset = 0; ; offset += batchSize) {
@@ -24,7 +23,7 @@ export async function readMyRecipes(): Promise<LegacyRecipe[]> {
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
       .range(offset, offset + batchSize - 1);
-    if (error) return recipes;
+    if (error) return { recipes, loadFailed: true };
 
     recipes.push(
       ...data.map((row) => ({
@@ -35,6 +34,6 @@ export async function readMyRecipes(): Promise<LegacyRecipe[]> {
         recipe: row.steps,
       })),
     );
-    if (data.length < batchSize) return recipes;
+    if (data.length < batchSize) return { recipes, loadFailed: false };
   }
 }

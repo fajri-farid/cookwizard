@@ -53,7 +53,7 @@ npm ci
 npm run dev
 ```
 
-Kalau dev server sudah berjalan, restart setelah mengisi env. Buka [CookWizard di localhost](http://localhost:3000), klik **Lanjutkan dengan Google**, lalu coba buat resep, simpan, dan buka lagi lewat halaman **Profile**. Kamu bisa melakukan ini langsung setelah login. Pengisian profil opsional.
+Kalau dev server sudah berjalan, restart setelah mengisi env. Buka [CookWizard di localhost](http://localhost:3000) dan klik **Lanjutkan dengan Google**. Profil dibuat otomatis saat login pertama. Kalau username otomatis tidak tersedia, pilih username di halaman **Profile**. Bio boleh dikosongkan. Setelah itu, coba buat resep, simpan, dan buka lagi lewat halaman **Profile**.
 
 ## Kalau login gagal
 

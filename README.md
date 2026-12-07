@@ -15,11 +15,7 @@ Buka [http://localhost:3000](http://localhost:3000). Gunakan origin yang sama di
 
 ## Supabase dan login Google
 
-1. Siapkan project Supabase kosong untuk pengembangan atau Preview, dan project terpisah untuk Production. Gunakan project URL dan publishable key dari dialog Connect.
-2. Buka **SQL Editor** di dashboard Supabase untuk project yang sesuai. Pada database baru, jalankan migration awal [`20261207000000_cookwizard_v2.sql`](supabase/migrations/20261207000000_cookwizard_v2.sql) sekali.
-3. Buat OAuth client tipe **Web application** di Google Auth Platform. Di **Authorized redirect URIs**, tambahkan callback **Supabase** yang ditampilkan di halaman provider Google pada dashboard Supabase, berbentuk `https://PROJECT_REF.supabase.co/auth/v1/callback`. Masukkan Client ID dan Client Secret di provider Google pada Supabase.
-4. Aktifkan Google di Supabase Auth. Matikan provider Email dan Phone serta anonymous sign-in. Biarkan **Allow new users to sign up** aktif agar login Google pertama kali membuat akun. Untuk Google OAuth dalam mode Testing, tambahkan akun penguji di Google Auth Platform.
-5. Di Supabase **Authentication → URL Configuration**, tambahkan callback **CookWizard** yang dipakai lingkungan tersebut. Contohnya `http://localhost:3000/auth/callback`, `https://preview.example.com/auth/callback`, atau `https://cookwizard.example.com/auth/callback`. Atur **Site URL** ke origin aplikasi yang sesuai.
+Ikuti [panduan Supabase Cloud dan login Google](docs/supabase/README.md) untuk menjalankan CookWizard di laptop. Untuk Preview dan Production, gunakan project Supabase terpisah dan daftarkan callback CookWizard sesuai domain masing-masing.
 
 Tipe yang dipakai client Supabase ada di `src/lib/database.types.ts`. Setelah perubahan schema, hasilkan ulang dengan perintah berikut dari project yang sesuai.
 

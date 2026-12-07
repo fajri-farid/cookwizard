@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import type { Database } from "@/lib/database.types";
 import { getSupabaseEnv } from "@/lib/env";
+import { googleProfileName } from "@/lib/google-profile";
 
 export const getSupabase = cache(async () => {
   const env = getSupabaseEnv();
@@ -35,10 +36,9 @@ export const getSession = cache(async () => {
   const claims = data?.claims;
   if (error || !claims?.sub || claims.app_metadata?.provider !== "google") return null;
 
-  const fullName = claims.user_metadata?.full_name;
   return {
     supabase,
     userId: claims.sub,
-    displayName: typeof fullName === "string" ? fullName.trim().slice(0, 80) : "",
+    displayName: googleProfileName(claims.user_metadata),
   };
 });

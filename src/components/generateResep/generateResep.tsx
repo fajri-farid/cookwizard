@@ -1,11 +1,14 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { saveRecipe } from "@/app/actions/recipes";
+import { completeProfilePath } from "@/lib/navigation";
 import { draftSchema, type RecipeDraft } from "@/lib/recipe";
 import generateRecipeStyle from "@/styles/compStyles/generateRecipe.module.css";
 
 export const GenerateResep = () => {
+  const router = useRouter();
   const [draft, setDraft] = useState<RecipeDraft | null>(null);
   const [busy, setBusy] = useState(false);
   const resep = draft?.recipe;
@@ -19,6 +22,14 @@ export const GenerateResep = () => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ bahan }),
       });
+      if (response.status === 401) {
+        router.replace("/login?next=%2Fgenerate-resep");
+        return;
+      }
+      if (response.status === 403) {
+        router.replace(completeProfilePath("/generate-resep"));
+        return;
+      }
       const result: { data?: unknown; error?: unknown } = await response.json();
       const parsed = draftSchema.safeParse(result.data);
       if (!response.ok || !parsed.success) {
@@ -111,7 +122,6 @@ export const GenerateResep = () => {
           </div>
         </div>
       )}
-      <Toaster />
     </main>
   );
 };

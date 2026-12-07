@@ -15,9 +15,9 @@ const profileSchema = z.object({
 export async function saveProfile(formData: FormData): Promise<NonNullable<FormState>> {
   const profile = profileSchema.safeParse({
     first_name: formData.get("firstName"),
-    last_name: formData.get("lastName"),
+    last_name: formData.get("lastName") ?? "",
     username: formData.get("username"),
-    bio: formData.get("deskripsi"),
+    bio: formData.get("deskripsi") ?? "",
   });
   if (!profile.success) return { kind: "error", message: "Periksa nama, username, dan deskripsi." };
 

@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getAppOrigin } from "@/lib/env";
-import { afterLogin, loginDestinationCookie } from "@/lib/navigation";
+import { ensureGoogleProfile, googleProfileName } from "@/lib/google-profile";
+import { afterLogin, completeProfilePath, loginDestinationCookie } from "@/lib/navigation";
 import { getSupabase } from "@/lib/supabase/server";
 
 export async function GET(request: NextRequest) {
@@ -15,6 +16,15 @@ export async function GET(request: NextRequest) {
     if (error || data.user?.app_metadata.provider !== "google") {
       if (!error) await supabase.auth.signOut({ scope: "local" });
       destination = new URL("/login", origin);
+    } else {
+      const profile = await ensureGoogleProfile(
+        supabase,
+        data.user.id,
+        googleProfileName(data.user.user_metadata),
+      );
+      if (profile.error || !profile.data?.username) {
+        destination = new URL(completeProfilePath(next), origin);
+      }
     }
   } else {
     destination = new URL("/login", origin);
