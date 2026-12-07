@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
 import { motion, useMotionValue } from "framer-motion";
+import { useEffect, useState } from "react";
 
 const imgs = [
   "/carousel/food_1.jpg",
@@ -54,7 +54,11 @@ export const SwipeCarousel = () => {
   };
 
   return (
-    <div className="relative overflow-hidden rounded-xl py-3 w-[500px] h-[820px] bg-cw-background ">
+    <section
+      aria-roledescription="carousel"
+      aria-label="Galeri hidangan CookWizard"
+      className="relative mx-auto w-full max-w-[500px] overflow-hidden rounded-xl bg-cw-background py-3"
+    >
       <motion.div
         drag="x"
         dragConstraints={{
@@ -75,7 +79,7 @@ export const SwipeCarousel = () => {
       </motion.div>
 
       <Dots imgIndex={imgIndex} setImgIndex={setImgIndex} />
-    </div>
+    </section>
   );
 };
 
@@ -95,7 +99,7 @@ const Images = ({ imgIndex }: { imgIndex: number }) => {
               scale: imgIndex === idx ? 0.95 : 0.85,
             }}
             transition={SPRING_OPTIONS}
-            className="aspect-video w-[500px] h-[760px] shrink-0 rounded-xl object-cover"
+            className="h-[360px] w-full shrink-0 rounded-xl object-cover sm:h-[520px] lg:h-[740px]"
           />
         );
       })}
@@ -117,6 +121,8 @@ const Dots = ({
           <button
             type="button"
             key={imgSrc}
+            aria-label={`Tampilkan foto ${idx + 1}`}
+            aria-current={idx === imgIndex ? "true" : undefined}
             onClick={() => setImgIndex(idx)}
             className={`h-3 w-3 rounded-full transition-colors ${
               idx === imgIndex ? "bg-neutral-50" : "bg-neutral-500"

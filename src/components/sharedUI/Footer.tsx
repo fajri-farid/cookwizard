@@ -1,32 +1,41 @@
 // biome-ignore-all lint/performance/noImgElement: Preserve the original asset sizing and rendering.
 export const Footer = () => {
   return (
-    <div>
-      <div className="h-[225px] bg-cw-background">
-        <div className="flex justify-evenly">
-          <div className="flex space-x-5 h-fit">
-            <img src="/cw_logo.png" alt="" className="w-[40px] h-[56px] mt-5" />
+    <footer className="bg-cw-background">
+      <div className="mx-auto flex w-full max-w-[1300px] flex-col justify-center px-4 pt-6 pb-7 sm:px-6 sm:pt-7 sm:pb-8 lg:px-8">
+        <div className="flex flex-col items-center justify-between gap-8 text-center lg:flex-row lg:items-center lg:gap-12 lg:text-left">
+          <div className="flex flex-col items-center gap-2 sm:flex-row sm:gap-5">
+            <img
+              src="/cw_logo.png"
+              alt=""
+              className="h-[48px] w-[34px] shrink-0 sm:h-[56px] sm:w-[40px]"
+            />
             <div>
-              <div className="font-cookWiz text-cw-primary text-7xl">
+              <div className="font-cookWiz text-5xl leading-[0.8] text-cw-primary lg:text-7xl">
                 Cook<span className="text-cw-secondary">Wizard.</span>
               </div>
-              <div className="-mt-7 font-cookWiz text-5xl text-cw-secondary">
+              <div className="mt-1 font-cookWiz text-2xl leading-[0.85] text-cw-secondary sm:text-3xl lg:text-5xl">
                 Your Personal Cooking Master
               </div>
             </div>
           </div>
-          <div className="flex w-[300px] justify-between">
-            <div>
-              <div className="text-5xl text-white font-cookWiz mt-3">Exlplore Us</div>
-              <div className="text-[40px] text-cw-secondary font-cookWiz flex flex-col -space-y-7 -mt-3">
+
+          <div className="flex flex-wrap justify-center gap-8 sm:flex-nowrap sm:gap-14 lg:justify-start lg:gap-16 xl:gap-24">
+            <div className="flex flex-col items-center lg:items-start">
+              <div className="font-cookWiz text-4xl leading-none text-white sm:text-5xl">
+                Explore Us
+              </div>
+              <div className="flex flex-col items-center -space-y-4 font-cookWiz text-3xl text-cw-secondary sm:-space-y-6 sm:text-[40px] lg:items-start">
                 <p>About</p>
                 <p>Privacy Policy</p>
-                <p>Term & Conditions</p>
+                <p>Term &amp; Conditions</p>
               </div>
             </div>
-            <div>
-              <div className="text-5xl text-white font-cookWiz mt-3">Connect Us</div>
-              <div className="text-[40px] text-cw-secondary font-cookWiz flex flex-col -space-y-7 -mt-3">
+            <div className="flex flex-col items-center lg:items-start">
+              <div className="font-cookWiz text-4xl leading-none text-white sm:text-5xl">
+                Connect Us
+              </div>
+              <div className="flex flex-col items-center -space-y-4 font-cookWiz text-3xl text-cw-secondary sm:-space-y-6 sm:text-[40px] lg:items-start">
                 <p>support@bitwiz.com</p>
                 <p>265-2204-1406</p>
                 <div>Bitwiz.Inc, Bandung</div>
@@ -34,10 +43,11 @@ export const Footer = () => {
             </div>
           </div>
         </div>
-        <div className="w-fit m-auto font-cookWiz text-cw-secondary text-[30px]">
+
+        <div className="mt-5 text-center font-cookWiz text-2xl leading-none text-cw-secondary sm:mt-6 sm:text-[30px]">
           Copyright 2024 . All rights reserved . CookWizard
         </div>
       </div>
-    </div>
+    </footer>
   );
 };

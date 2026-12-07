@@ -1,8 +1,8 @@
+import { redirect } from "next/navigation";
 import { MyRecipeComponent } from "@/components/myRecipe/getMyRecipeOnly";
 import { GetUserData } from "@/components/profile/getUsersData";
 import { Footer } from "@/components/sharedUI/Footer";
 import { Newhead } from "@/components/sharedUI/Newhead";
-import { redirect } from "next/navigation";
 import { ensureGoogleProfile, googleAvatarUrls } from "@/lib/google-profile";
 import { readMyRecipes } from "@/lib/my-recipes";
 import { afterLogin } from "@/lib/navigation";
@@ -31,32 +31,23 @@ export default async function page({ searchParams }: PageProps<"/profile">) {
   };
 
   return (
-    <main>
-      <div className="flex flex-col h-screen">
-        <div className="flex justify-center items-center min-h-screen scbreakpoint:hidden">
-          <div>sorry, mobile version is under development👷</div>
-        </div>
-        <div className="flex flex-col flex-1 justify-between">
-          <Newhead />
-          <div>
-            {profileResult.error ? (
-              <p role="alert" className="my-10 text-center font-poppins">
-                Profil belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.
-              </p>
-            ) : (
-              <GetUserData
-                profile={profile}
-                avatarUrls={googleAvatarUrls(userResult.data.user?.user_metadata)}
-                continueTo={typeof params.next === "string" ? afterLogin(params.next) : undefined}
-              />
-            )}
-          </div>
-          <div>
-            <MyRecipeComponent initialRecipes={recipes} loadFailed={loadFailed} />
-          </div>
-          <Footer />
-        </div>
-      </div>
-    </main>
+    <div className="flex min-h-dvh flex-col justify-between">
+      <Newhead />
+      <main className="flex-1">
+        {profileResult.error ? (
+          <p role="alert" className="my-10 px-4 text-center font-poppins">
+            Profil belum bisa dimuat. Muat ulang halaman untuk mencoba lagi.
+          </p>
+        ) : (
+          <GetUserData
+            profile={profile}
+            avatarUrls={googleAvatarUrls(userResult.data.user?.user_metadata)}
+            continueTo={typeof params.next === "string" ? afterLogin(params.next) : undefined}
+          />
+        )}
+        <MyRecipeComponent initialRecipes={recipes} loadFailed={loadFailed} />
+      </main>
+      <Footer />
+    </div>
   );
 }

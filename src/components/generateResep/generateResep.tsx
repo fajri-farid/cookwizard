@@ -59,50 +59,66 @@ export const GenerateResep = () => {
   }
 
   return (
-    <main className="max-w-3xl m-auto py-10 space-y-4">
-      <h1 className="font-semibold font-poppins text-[3rem] text-cw-background text-center mb-10">
-        Generate Resep Apapun <br />
+    <main className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-4 py-8 sm:px-6 sm:py-10">
+      <h1 className="mb-6 text-center font-poppins text-3xl font-semibold leading-tight text-cw-background sm:mb-10 sm:text-4xl lg:text-[3rem]">
+        Generate Resep Apapun <br className="hidden sm:inline" />
         Disini!
       </h1>
-      <p className="font-poppins text-[1.5rem]">Masukkan bahan makananmu disini</p>
-      <form action={handleGenerateResep} className="space-y-10 h-auto">
-        <input
-          name="bahan"
-          placeholder="seperti: ayam, telur, tomat"
-          className={generateRecipeStyle.inputStyle}
-        />
-        <div className="w-fit m-auto">
-          <button type="submit" disabled={busy} className={generateRecipeStyle.buttonStyle}>
+      <form action={handleGenerateResep} className="space-y-6 sm:space-y-8">
+        <div className="space-y-2">
+          <label htmlFor="bahan-input" className="block font-poppins text-lg sm:text-xl lg:text-[1.5rem]">
+            Masukkan bahan makananmu disini
+          </label>
+          <input
+            id="bahan-input"
+            name="bahan"
+            placeholder="seperti: ayam, telur, tomat"
+            className={generateRecipeStyle.inputStyle}
+          />
+        </div>
+        <div className="flex justify-center">
+          <button
+            type="submit"
+            disabled={busy}
+            aria-busy={busy}
+            className={generateRecipeStyle.buttonStyle}
+          >
             Buat Resep
           </button>
         </div>
       </form>
 
       {resep && (
-        <div>
-          <h1 className="font-bold font-poppins text-[2.2rem] text-cw-background mb-4 mt-10">
+        <article className="pt-4">
+          <h2 className="mb-4 mt-8 break-words font-poppins text-2xl font-bold text-cw-background sm:text-[2.2rem]">
             {resep.dishTitle}
-          </h1>
-          <p className="font-poppins text-[1.2rem] leading-8 text-justify">{resep.desc}</p>
+          </h2>
+          <p className="break-words font-poppins text-base leading-relaxed sm:text-[1.2rem] sm:leading-8">
+            {resep.desc}
+          </p>
           <div>
-            <h3 className="font-poppins text-[1.8rem] font-bold mt-5">Bahan:</h3>
-            {resep.ingredients.map((item, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: Ingredients are displayed in their original order and may repeat.
-              <div key={index} className="font-poppins text-[1.2rem] leading-8">
-                {item}
-              </div>
-            ))}
+            <h3 className="mt-6 font-poppins text-xl font-bold sm:text-[1.8rem]">Bahan:</h3>
+            <ul className="mt-2 space-y-1.5">
+              {resep.ingredients.map((item, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: Ingredients are displayed in their original order and may repeat.
+                <li key={index} className="break-words font-poppins text-base leading-relaxed sm:text-[1.2rem] sm:leading-8">
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
           <div>
-            <h3 className="font-poppins text-[1.8rem] font-bold mt-5">Tahapan:</h3>
-            {resep.recipe.map((item, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: Recipe steps are displayed in their original order.
-              <div key={index} className="font-poppins text-[1.2rem] leading-10 text-justify">
-                {item}
-              </div>
-            ))}
+            <h3 className="mt-6 font-poppins text-xl font-bold sm:text-[1.8rem]">Tahapan:</h3>
+            <div className="mt-2 space-y-2">
+              {resep.recipe.map((item, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: Recipe steps are displayed in their original order.
+                <p key={index} className="break-words font-poppins text-base leading-relaxed sm:text-[1.2rem] sm:leading-10">
+                  {item}
+                </p>
+              ))}
+            </div>
           </div>
-          <div className="w-fit m-auto space-x-10 my-20 flex">
+          <div className="my-10 flex flex-col items-center justify-center gap-4 sm:my-16 sm:flex-row sm:gap-8">
             <button
               type="button"
               onClick={() => setDraft(null)}
@@ -120,7 +136,7 @@ export const GenerateResep = () => {
               Simpan Resep
             </button>
           </div>
-        </div>
+        </article>
       )}
     </main>
   );

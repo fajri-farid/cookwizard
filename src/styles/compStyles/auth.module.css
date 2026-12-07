@@ -6,11 +6,13 @@
 
 .illustration {
   position: relative;
+  min-height: 24rem;
   background: #dad0c4;
 }
 
 .illustration > img {
   position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -20,7 +22,7 @@
 .panel {
   display: grid;
   place-items: center;
-  padding: clamp(2rem, 5vh, 4rem) 4rem;
+  padding: clamp(2rem, 5vh, 4rem) clamp(1.25rem, 5vw, 4rem);
   background: #f8f2e9;
   color: #261f1d;
   font-family: "poppins", sans-serif;
@@ -32,7 +34,7 @@
 
 .title {
   max-width: 12ch;
-  font-size: 2.75rem;
+  font-size: clamp(2rem, 4.5vw, 2.75rem);
   font-weight: 600;
   line-height: 1.16;
   letter-spacing: -0.035em;
@@ -104,4 +106,15 @@
 .backLink:focus-visible {
   outline: 2px solid #4a654b;
   outline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: clamp(12rem, 30vh, 18rem) 1fr;
+  }
+
+  .illustration {
+    min-height: 12rem;
+  }
 }

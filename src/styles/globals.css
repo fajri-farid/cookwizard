@@ -4,7 +4,6 @@
 }
 
 @theme {
-  --breakpoint-*: initial;
   --breakpoint-scbreakpoint: 1450px;
   --color-cw-background: #261f1d;
   --color-cw-primary: #6f645d;
@@ -19,11 +18,13 @@
 @font-face {
   font-family: "cookwiz";
   src: url(../static/font/cookWiz.woff2);
+  font-display: swap;
 }
 
 @font-face {
   font-family: "poppins";
   src: url(../static/font/Poppins-Regular.ttf);
+  font-display: swap;
 }
 
 :root {
@@ -31,6 +32,12 @@
 }
 
 @layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
   *,
   ::before,
   ::after,
@@ -41,6 +48,22 @@
 
   button:not(:disabled) {
     cursor: pointer;
+  }
+
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid #4a654b;
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
   }
 }
 

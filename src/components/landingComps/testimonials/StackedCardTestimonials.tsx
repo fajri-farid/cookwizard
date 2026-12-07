@@ -1,14 +1,16 @@
 "use client";
-import { useState } from "react";
 import { motion } from "framer-motion";
+import { useState } from "react";
 
 const StackedCardTestimonials = () => {
   const [selected, setSelected] = useState(0);
 
   return (
-    <section className="bg-cw-secondary px-4 grid items-center grid-cols-1 gap-8 overflow-hidden">
-      <div className="p-4">
-        <h3 className="text-[100px] text-cw-background font-cookWiz">What our customers think</h3>
+    <section className="grid grid-cols-1 items-center gap-6 overflow-hidden rounded-xl bg-cw-secondary px-3 py-4 sm:gap-8 sm:px-4 sm:py-6">
+      <div className="p-2 sm:p-4">
+        <h3 className="font-cookWiz text-5xl leading-[0.85] text-cw-background sm:text-7xl lg:text-[100px]">
+          What our customers think
+        </h3>
         <SelectBtns numTracks={testimonials.length} setSelected={setSelected} selected={selected} />
       </div>
       <Cards testimonials={testimonials} setSelected={setSelected} selected={selected} />
@@ -26,18 +28,19 @@ const SelectBtns = ({
   selected: number;
 }) => {
   return (
-    <div className="flex gap-1 mt-8">
+    <div className="mt-6 flex gap-1 sm:mt-8">
       {Array.from(Array(numTracks).keys()).map((n) => {
         return (
           <button
             type="button"
             key={n}
+            aria-label={`Testimoni ${n + 1}`}
             onClick={() => setSelected(n)}
-            className="h-1.5 w-full bg-white relative"
+            className="relative h-2 w-full bg-white sm:h-1.5"
           >
             {selected === n ? (
               <motion.span
-                className="absolute top-0 left-0 bottom-0 bg-cw-background"
+                className="absolute bottom-0 left-0 top-0 bg-cw-background"
                 initial={{
                   width: "0%",
                 }}
@@ -53,7 +56,7 @@ const SelectBtns = ({
               />
             ) : (
               <span
-                className="absolute top-0 left-0 bottom-0 bg-cw-background"
+                className="absolute bottom-0 left-0 top-0 bg-cw-background"
                 style={{
                   width: selected > n ? "100%" : "0%",
                 }}
@@ -78,7 +81,7 @@ const Cards = ({
   setSelected: (index: number) => void;
 }) => {
   return (
-    <div className="p-4 relative h-[300px] lg:h-[300px] shadow-xl">
+    <div className="relative h-[400px] p-4 shadow-xl sm:h-[340px] lg:h-[300px]">
       {testimonials.map((t, i) => {
         return (
           <Card {...t} key={t.name} position={i} selected={selected} setSelected={setSelected} />
@@ -122,13 +125,15 @@ const Card = ({
         ease: "easeOut",
       }}
       onClick={() => setSelected(position)}
-      className="absolute top-0 left-0 w-full min-h-full p-8 lg:p-12 cursor-pointer flex flex-col justify-between"
+      className="absolute left-0 top-0 flex min-h-full w-full cursor-pointer flex-col justify-between p-5 sm:p-8 lg:p-12"
     >
-      <p className="text-lg lg:text-xl font-light italic my-8">&quot;{description}&quot;</p>
+      <p className="my-3 font-poppins text-sm font-light italic leading-relaxed sm:my-6 sm:text-lg lg:text-xl">
+        &quot;{description}&quot;
+      </p>
 
       <div>
-        <span className="block font-semibold text-lg">{name}</span>
-        <span className="block text-sm">{title}</span>
+        <span className="block text-base font-semibold sm:text-lg">{name}</span>
+        <span className="block text-xs opacity-85 sm:text-sm">{title}</span>
       </div>
     </motion.div>
   );

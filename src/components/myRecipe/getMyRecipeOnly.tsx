@@ -35,7 +35,7 @@ export const MyRecipeComponent = ({
   }
 
   return (
-    <div className="my-10">
+    <div className="my-8 px-4 sm:my-10 sm:px-6">
       {loadFailed ? (
         <p role="alert" className="mb-5 text-center font-poppins">
           {initialRecipes.length > 0
@@ -48,34 +48,47 @@ export const MyRecipeComponent = ({
           <p className="text-center font-poppins">Kamu belum menyimpan resep.</p>
         )
       )}
-      <ul className="space-y-10">
+      <ul className="space-y-8 sm:space-y-10">
         {initialRecipes.map((recipe) => (
-          <li key={recipe.id} className=" bg-cw-secondary w-[872px] m-auto p-5 rounded-xl">
+          <li
+            key={recipe.id}
+            className="mx-auto w-full max-w-[872px] rounded-xl bg-cw-secondary p-5 sm:p-6"
+          >
             <div>
-              <h2 className="font-poppins font-semibold text-[1.5rem]">{recipe.dishTitle}</h2>
-              <p className="font-popiins text-[1.2rem] mt-3">{recipe.desc}</p>
-              <p className="mt-5 font-poppins text-[1.3rem] leading-4">Bahan:</p>
-              {recipe.ingredients
-                .join("\n")
-                .split(", ")
-                .map((ingredient, index) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: Ingredients may repeat and stay in their original order.
-                  <p className="font-poppins text-[1.2rem] mt-2" key={index}>
-                    {ingredient}
-                  </p>
-                ))}
-              {expandedId.includes(recipe.id) && (
-                <div>
-                  <p className="mt-10 font-poppins text-[1.3rem] leading-4 mb-4">Tahapan:</p>
-                  {recipe.recipe.map((step, index) => (
-                    // biome-ignore lint/suspicious/noArrayIndexKey: Steps stay in their original order.
-                    <p className="font-poppins text-[1.2rem] mb-2" key={index}>
-                      {step}
+              <h2 className="break-words font-poppins text-xl font-semibold sm:text-[1.5rem]">
+                {recipe.dishTitle}
+              </h2>
+              <p className="mt-3 break-words font-poppins text-base leading-relaxed sm:text-[1.2rem]">
+                {recipe.desc}
+              </p>
+              <p className="mt-5 font-poppins text-lg font-semibold sm:text-[1.3rem]">Bahan:</p>
+              <div className="mt-2 space-y-1.5">
+                {recipe.ingredients
+                  .join("\n")
+                  .split(", ")
+                  .map((ingredient, index) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: Ingredients may repeat and stay in their original order.
+                    <p className="break-words font-poppins text-base sm:text-[1.2rem]" key={index}>
+                      {ingredient}
                     </p>
                   ))}
+              </div>
+              {expandedId.includes(recipe.id) && (
+                <div>
+                  <p className="mt-8 mb-3 font-poppins text-lg font-semibold sm:text-[1.3rem]">
+                    Tahapan:
+                  </p>
+                  <div className="space-y-2">
+                    {recipe.recipe.map((step, index) => (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: Steps stay in their original order.
+                      <p className="break-words font-poppins text-base leading-relaxed sm:text-[1.2rem]" key={index}>
+                        {step}
+                      </p>
+                    ))}
+                  </div>
                 </div>
               )}
-              <div className="w-fit flex space-x-10 mt-5 ml-5">
+              <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-6">
                 <button
                   type="button"
                   className={recipeStyle.buttonOnDetails}

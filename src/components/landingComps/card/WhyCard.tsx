@@ -1,65 +1,44 @@
 //Style
 import cardStyle from "@/styles/compStyles/landing.module.css";
 
+const WHY_CARDS = [
+  {
+    titleLines: ["Mencari Ide", "dengan Mudah"],
+    body: "Gak perlu lagi mikir keras! Cukup ketik bahan yang ada, dan CookWizard bakal kasih kamu ide masakan yang cocok",
+  },
+  {
+    titleLines: ["Resep Keren", "dari AI"],
+    body: "Pengen coba resep-resep unik? CookWizard punya koleksi resep keren yang dibuat langsung oleh kecerdasan buatan.",
+  },
+  {
+    titleLines: ["Simpan Ide", "Masakan"],
+    body: "Kamu bisa simpan semua ide masakan yang udah kamu buat, jadi tidak perlu repot-repot ngubek-ngubek lemari dapur lagi.",
+  },
+  {
+    titleLines: ["Resep Lezat", "dari AI"],
+    body: "Dari resep praktis sampai hidangan spesial, CookWizard bakal jadi sumber inspirasi utama buat makananmu!",
+  },
+];
+
 export const WhyCard = () => {
   return (
-    <div className="flex justify-center space-x-20 mt-10">
-      <div id="card" className={cardStyle.cardLayout}>
-        <div className="m-auto w-[200px]">
-          <div className="font-poppins text-cw-background text-[24px] mb-8">
-            <div className="w-fit m-auto">Mencari Ide</div>
-            <div className="w-fit m-auto">dengan Mudah</div>
+    <div className="mx-auto mt-8 grid max-w-[1300px] grid-cols-1 gap-6 sm:mt-10 sm:grid-cols-2 xl:flex xl:max-w-none xl:justify-center xl:gap-0 xl:space-x-20">
+      {WHY_CARDS.map((card) => (
+        <article key={card.titleLines.join(" ")} className={cardStyle.cardLayout}>
+          <div className="m-auto w-full xl:w-[200px]">
+            <h3 className="mb-4 text-center font-poppins text-xl text-cw-background sm:text-2xl xl:mb-8 xl:text-[24px]">
+              {card.titleLines.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+            </h3>
+            <p className="text-center font-poppins text-base leading-relaxed text-cw-primary sm:text-lg xl:text-[18px] xl:leading-normal">
+              {card.body}
+            </p>
           </div>
-          <div className="font-poppins text-cw-primary text-[18px] -space-y-8 w-fit m-auto text-center">
-            <div>
-              Gak perlu lagi mikir keras! Cukup ketik bahan yang ada, dan CookWizard bakal kasih
-              kamu ide masakan yang cocok
-            </div>
-          </div>
-        </div>
-      </div>
-      <div id="card" className={cardStyle.cardLayout}>
-        <div className="m-auto w-[200px] space-y-10">
-          <div className="font-poppins text-cw-background text-[24px] mb-8">
-            <div className="w-fit m-auto">Resep Keren</div>
-            <div className="w-fit m-auto">dari AI</div>
-          </div>
-          <div className="font-poppins text-cw-primary text-[18px] space-y-8 w-fit m-auto text-center">
-            <div>
-              Pengen coba resep-resep unik? CookWizard punya koleksi resep keren yang dibuat
-              langsung oleh kecerdasan buatan.
-            </div>
-          </div>
-        </div>
-      </div>
-      <div id="card" className={cardStyle.cardLayout}>
-        <div className="m-auto w-[200px] space-y-10">
-          <div className="font-poppins text-cw-background text-[24px] mb-8">
-            <div className="w-fit m-auto">Simpan Ide</div>
-            <div className="w-fit m-auto">Masakan</div>
-          </div>
-          <div className="font-poppins text-cw-primary text-[18px] space-y-8 w-fit m-auto text-center">
-            <div className="w-fit m-auto">
-              Kamu bisa simpan semua ide masakan yang udah kamu buat, jadi tidak perlu repot-repot
-              ngubek-ngubek lemari dapur lagi.
-            </div>
-          </div>
-        </div>
-      </div>
-      <div id="card" className={cardStyle.cardLayout}>
-        <div className="m-auto w-[200px] space-y-10">
-          <div className="font-poppins text-cw-background text-[24px] mb-8">
-            <div className="w-fit m-auto">Resep Lezat</div>
-            <div className="w-fit m-auto">dari AI</div>
-          </div>
-          <div className="font-poppins text-cw-primary text-[18px] space-y-8 w-fit m-auto text-center">
-            <div className="w-fit m-auto">
-              Dari resep praktis sampai hidangan spesial, CookWizard bakal jadi sumber inspirasi
-              utama buat makananmu!
-            </div>
-          </div>
-        </div>
-      </div>
+        </article>
+      ))}
     </div>
   );
 };

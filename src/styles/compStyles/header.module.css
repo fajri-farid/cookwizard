@@ -1,5 +1,9 @@
 @reference "../globals.css";
 
 .submenu {
-  @apply font-cookWiz text-7xl text-cw-secondary hover:text-cw-tertiary;
+  @apply font-cookWiz text-5xl xl:text-6xl scbreakpoint:text-7xl leading-none text-cw-secondary transition-colors hover:text-cw-tertiary whitespace-nowrap;
+}
+
+.mobileSubmenu {
+  @apply block w-full text-left font-cookWiz text-4xl leading-none text-cw-secondary transition-colors hover:text-cw-tertiary py-1;
 }

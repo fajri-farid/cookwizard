@@ -1,148 +1,171 @@
 // biome-ignore-all lint/performance/noImgElement: Preserve the original asset sizing and rendering.
-import { SwipeCarousel } from "@/components/landingComps/carousel/SwipeCarousel";
-import { Newhead } from "@/components/sharedUI/Newhead";
 import Link from "next/link";
-//Styles
-import landingStyle from "@/styles/compStyles/landing.module.css";
 import { WhyCard } from "@/components/landingComps/card/WhyCard";
+import { SwipeCarousel } from "@/components/landingComps/carousel/SwipeCarousel";
 import StackedCardTestimonials from "@/components/landingComps/testimonials/StackedCardTestimonials";
 import { Footer } from "@/components/sharedUI/Footer";
+import { Newhead } from "@/components/sharedUI/Newhead";
+import landingStyle from "@/styles/compStyles/landing.module.css";
 
 export default function Home() {
   return (
-    <main>
-      <div className=" flex justify-center  items-center min-h-screen scbreakpoint:hidden">
-        <div>sorry, this version is under development👷</div>
-      </div>
-      <div className="hidden scbreakpoint:block">
-        <Newhead />
-        <div id="SECTION 1" className="mt-10">
-          <div className="flex w-[1300px] m-auto justify-between">
-            <div className="w-[750px]">
-              <div className="font-poppins font-semibold text-[4rem] text-cw-primary mb-10 mt-[7rem]">
-                <div>Your Personal</div>
-                <div>Cooking Master</div>
-              </div>
+    <div className="flex min-h-dvh flex-col">
+      <Newhead />
+      <main className="flex-1">
+        <section
+          aria-labelledby="hero-heading"
+          className="mx-auto mt-6 w-full max-w-[1300px] px-4 sm:mt-10 sm:px-6 lg:px-8"
+        >
+          <div className="flex flex-col items-center justify-between gap-10 lg:flex-row lg:items-start lg:gap-12">
+            <div className="w-full lg:max-w-[750px] lg:pt-[4.5rem]">
+              <h1
+                id="hero-heading"
+                className="mb-6 font-poppins text-4xl font-semibold leading-tight text-cw-primary sm:mb-10 sm:text-5xl lg:text-[4rem]"
+              >
+                <span className="block">Your Personal</span>
+                <span className="block">Cooking Master</span>
+              </h1>
               <div className={landingStyle.textStyle2}>
-                <div className="mt-10">
-                  <div>Kamu lapar? Ingin masak namun bingung</div>
-                  <div>mau memasak apa dari bahan seadanya?</div>
-                  <div>kamu ingin masak tapi...</div>
-                </div>
-                <div className="ml-10 mt-10 mb-10">
-                  <div className="mb-3">1.Keterbatasan Bahan</div>
-                  <div className="mb-3">2.Kekhawatiran tentang Varian Hidangan</div>
-                  <div className="mb-3">3.Kesulitan Memilih Menu Makanan</div>
-                  <div className="mb-3">4.Kehabisan Ide untuk Masak Apa</div>
-                </div>
+                <p>
+                  Kamu lapar? Ingin masak namun bingung mau memasak apa dari bahan seadanya? Kamu
+                  ingin masak tapi...
+                </p>
+                <ol className="mt-6 space-y-2.5 pl-4 sm:mt-10 sm:pl-10 sm:mb-10">
+                  <li>1.Keterbatasan Bahan</li>
+                  <li>2.Kekhawatiran tentang Varian Hidangan</li>
+                  <li>3.Kesulitan Memilih Menu Makanan</li>
+                  <li>4.Kehabisan Ide untuk Masak Apa</li>
+                </ol>
               </div>
-              <Link href="/generate-resep">
-                <button type="button" className={landingStyle.buttonStyle}>
+              <div className="mt-6 lg:mt-0">
+                <Link href="/generate-resep" className={landingStyle.buttonStyle}>
                   Create Recipe
-                </button>
-              </Link>
+                </Link>
+              </div>
             </div>
-            <div className="mt-10">
+
+            <div className="w-full max-w-[500px] shrink-0">
               <SwipeCarousel />
             </div>
           </div>
+        </section>
+
+        <div className="mx-auto my-12 w-full max-w-[1300px] px-4 sm:my-16 sm:px-6 lg:my-20 lg:px-8">
+          <div className="h-1.5 w-full bg-cw-primary lg:h-2" />
         </div>
-        <div id="SEPARATOR" className="m-auto w-[1300px] h-2 bg-cw-primary my-20"></div>
-        <div id="SECTION 2">
-          <div className="m-auto  w-[1300px]">
-            <div className={landingStyle.textStyleCenter}>
-              <div className="font-poppins text-[3rem] text-center mb-10 font-bold">
-                Tanyakan Resep di CookWizard!
-              </div>
+
+        <section
+          aria-labelledby="about-heading"
+          className="mx-auto w-full max-w-[1300px] px-4 sm:px-6 lg:px-8"
+        >
+          <h2
+            id="about-heading"
+            className="mb-4 text-center font-poppins text-3xl font-bold text-cw-primary sm:mb-6 sm:text-4xl lg:text-[3rem]"
+          >
+            Tanyakan Resep di CookWizard!
+          </h2>
+          <p className="mx-auto max-w-3xl text-center font-poppins text-base leading-relaxed text-cw-primary sm:text-lg lg:text-[1.3rem]">
+            Kamu bingung mau masak apa? Gak masalah! CookWizard ada di sini untuk bantu. Cukup ketik
+            bahan yang kamu punya, dan CookWizard bakal bantuin kamu bikin resep masakan dengan
+            mudah.
+          </p>
+
+          <img
+            alt="Ilustrasi bahan masakan CookWizard"
+            src="/auth/img_register.png"
+            className="mx-auto mt-8 aspect-[720/500] h-auto w-full max-w-[720px] rounded-xl object-cover sm:mt-10"
+          />
+
+          <div className="mt-10 space-y-8 sm:mt-12">
+            <h3 className={landingStyle.textStyleCenter}>Apa yang bisa kamu lakukan di sini?</h3>
+            <div className={landingStyle.textStyleList}>
+              <ul className="list-disc space-y-3 pl-6">
+                <li>Cari ide masakan dengan bahan yang ada di lemari dapurmu</li>
+                <li>Simpan ide masakan yang udah kamu ciptain</li>
+              </ul>
+              <ul className="list-disc space-y-3 pl-6">
+                <li>Lihat resep-resep keren yang dibikin sama AI</li>
+                <li>Dapatkan inspirasi baru buat makananmu</li>
+              </ul>
             </div>
-            <div className={landingStyle.textStyle}>
-              <div className="font-poppins text-[1.3rem] text-center text-cw-primary">
-                Kamu bingung mau masak apa? Gak masalah! CookWizard ada di sini untuk bantu. Cukup
-                ketik bahan yang <br /> kamu punya, dan CookWizard bakal bantuin kamu bikin resep
-                masakan dengan mudah.
-              </div>
-            </div>
-            <img
-              alt=""
-              src="/auth/img_register.png"
-              className="w-[720px] h-[500px] object-cover m-auto rounded-xl mt-10"
-            ></img>
-            <div className="-space-y-5 mt-10 w-[1300px]">
-              <div className={landingStyle.textStyleCenter}>
-                Apa yang bisa kamu lakukan di sini?
-              </div>
-              <div className="ml-10">
-                <div className={landingStyle.textStyleList}>
-                  <div className="list-disc mb-20 mt-12">
-                    <li>Cari ide masakan dengan bahan yang ada di lemari dapurmu</li>
-                    <li>Simpan ide masakan yang udah kamu ciptain</li>
-                  </div>
-                  <div className="list-disc mb-20 mt-12">
-                    <li>Lihat resep-resep keren yang dibikin sama AI</li>
-                    <li>Dapatkan inspirasi baru buat makananmu</li>
-                  </div>
-                </div>
-              </div>
-              <div className={landingStyle.textStyleCenter}>
-                Jadi, gak perlu pusing lagi mikirin masakan!
-                <p /> CookWizard siap bantu kamu.
-              </div>
-            </div>
+            <p className={landingStyle.textStyleCenter}>
+              Jadi, gak perlu pusing lagi mikirin masakan!
+              <br />
+              CookWizard siap bantu kamu.
+            </p>
           </div>
+        </section>
+
+        <div className="mx-auto my-12 w-full max-w-[1300px] px-4 sm:my-16 sm:px-6 lg:my-20 lg:px-8">
+          <div className="h-1.5 w-full bg-cw-primary lg:h-2" />
         </div>
-        <div id="SEPARATOR" className="m-auto w-[1300px] h-2 bg-cw-primary my-10"></div>
-        <div id="SECTION 3">
-          <div className="font-poppins text-[3rem] text-cw-primary text-center font-bold">
+
+        <section
+          aria-labelledby="why-heading"
+          className="mx-auto w-full max-w-[1300px] px-4 sm:px-6 lg:px-8"
+        >
+          <h2
+            id="why-heading"
+            className="text-center font-poppins text-3xl font-bold text-cw-primary sm:text-4xl lg:text-[3rem]"
+          >
             Why CookWizard
-          </div>
+          </h2>
+          <WhyCard />
+        </section>
+
+        <div className="mx-auto my-12 w-full max-w-[1300px] px-4 sm:my-16 sm:px-6 lg:my-20 lg:px-8">
+          <div className="h-1.5 w-full bg-cw-primary lg:h-2" />
+        </div>
+
+        <section
+          aria-label="Testimoni pengguna"
+          className="mx-auto w-full max-w-[1300px] px-4 sm:px-6 lg:px-8"
+        >
+          <StackedCardTestimonials />
+        </section>
+
+        <div className="mx-auto my-12 w-full max-w-[1300px] px-4 sm:my-16 sm:px-6 lg:my-20 lg:px-8">
+          <div className="h-1.5 w-full bg-cw-primary lg:h-2" />
+        </div>
+
+        <section
+          aria-labelledby="faq-heading"
+          className="mx-auto mb-16 w-full max-w-[1300px] px-4 sm:mb-24 sm:px-6 lg:px-8"
+        >
+          <h2
+            id="faq-heading"
+            className="mb-8 text-center font-poppins text-3xl font-bold text-cw-primary sm:mb-12 sm:text-4xl lg:text-[3rem]"
+          >
+            Pertanyaan Umum
+          </h2>
           <div>
-            <WhyCard />
+            <h3 className={landingStyle.textQuestion2}>1. Kenapa Pakai AI?</h3>
+            <p className={landingStyle.textAnswer2}>
+              Karena AI, CookWizard bisa memberikan ide masakan yang cocok dengan bahan yang kamu
+              punya. Gak perlu repot, tinggal ketik bahan, dan voila! Kamu punya resep masakan baru!
+            </p>
+            <h3 className={landingStyle.textQuestion2}>2. Berapa Biayanya?</h3>
+            <p className={landingStyle.textAnswer2}>
+              Kabar baiknya, CookWizard bisa kamu nikmati tanpa biaya sepeser pun! Yup, semua fitur
+              dan kebaikan CookWizard gratis buat kamu gunakan.
+            </p>
+            <h3 className={landingStyle.textQuestion2}>3. Bagaimana CookWizard Membantu Saya?</h3>
+            <p className={landingStyle.textAnswer2}>
+              CookWizard bakal jadi sahabat terbaikmu di dapur! Kamu bisa cari ide masakan, simpen
+              resep, dan lihat resep keren yang udah dibikin sama AI. Semua jadi lebih mudah dengan
+              CookWizard!
+            </p>
+            <h3 className={landingStyle.textQuestion2}>
+              4. Apa bedanya CookWizard dengan chatbot AI biasa?
+            </h3>
+            <p className={landingStyle.textAnswer2}>
+              Tulis bahan yang kamu punya, dapatkan resep dalam bahasa Indonesia, lalu simpan ke
+              Resep Saya supaya bisa dibuka lagi saat mau masak.
+            </p>
           </div>
-        </div>
-        <div id="SEPARATOR" className="m-auto w-[1400px] h-2 bg-cw-primary my-20"></div>
-        <div id="SECTION 4">
-          <div className=" w-[1300px] m-auto">
-            <StackedCardTestimonials />
-          </div>
-        </div>
-        <div id="SEPARATOR" className="m-auto  w-[1300px] h-2 bg-cw-primary my-20"></div>
-        <div id="SECTION 5" className="mb-[100px]">
-          <div className=" w-[1300px] m-auto">
-            <div className="font-poppins text-[3rem] text-cw-primary text-center mb-12 font-bold">
-              Pertanyaan Umum
-            </div>
-            <div>
-              <div className={landingStyle.textQuestion2}>1. Kenapa Pakai AI?</div>
-              <div className={landingStyle.textAnswer2}>
-                Karena AI, CookWizard bisa memberikan ide masakan yang cocok dengan bahan yang kamu
-                punya. Gak perlu repot, tinggal ketik bahan, dan voila! Kamu punya resep masakan
-                baru!
-              </div>
-              <div className={landingStyle.textQuestion2}>2. Berapa Biayanya?</div>
-              <div className={landingStyle.textAnswer2}>
-                Kabar baiknya, CookWizard bisa kamu nikmati tanpa biaya sepeser pun! Yup, semua
-                fitur dan kebaikan CookWizard gratis buat kamu gunakan.
-              </div>
-              <div className={landingStyle.textQuestion2}>
-                3. Bagaimana CookWizard Membantu Saya?
-              </div>
-              <div className={landingStyle.textAnswer2}>
-                CookWizard bakal jadi sahabat terbaikmu di dapur! Kamu bisa cari ide masakan, simpen
-                resep, dan lihat resep keren yang udah dibikin sama AI. Semua jadi lebih mudah
-                dengan CookWizard!
-              </div>
-              <div className={landingStyle.textQuestion2}>
-                4. Apa bedanya CookWizard dengan chatbot AI biasa?
-              </div>
-              <div className={landingStyle.textAnswer2}>
-                Tulis bahan yang kamu punya, dapatkan resep dalam bahasa Indonesia, lalu simpan ke
-                Resep Saya supaya bisa dibuka lagi saat mau masak.
-              </div>
-            </div>
-          </div>
-        </div>
-        <Footer />
-      </div>
-    </main>
+        </section>
+      </main>
+      <Footer />
+    </div>
   );
 }

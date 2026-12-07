@@ -62,126 +62,136 @@ export const GetUserData = ({
   }
 
   return (
-    <div>
-      <div className="pt-10 flex flex-col items-center px-[23vw]">
-        <img
-          key={googleAvatar ?? "/PhotoProfile.png"}
-          src={googleAvatar ?? "/PhotoProfile.png"}
-          alt="Avatar"
-          referrerPolicy="no-referrer"
-          width={150}
-          height={150}
-          className="h-[150px] w-[150px] rounded-full object-cover"
-          ref={(image) => {
-            // The browser can finish loading the server-rendered image before hydration.
-            if (googleAvatar && image?.complete && image.naturalWidth === 0) {
-              onAvatarError();
-            }
-          }}
-          onError={googleAvatar ? onAvatarError : undefined}
-        />
-        <p className="font-bold font-poppins text-3xl mt-3 mb-2">
-          {userData.firstName} {userData.lastName}
+    <section className="mx-auto flex w-full max-w-3xl flex-col items-center px-4 pt-8 sm:px-6 sm:pt-10">
+      <img
+        key={googleAvatar ?? "/PhotoProfile.png"}
+        src={googleAvatar ?? "/PhotoProfile.png"}
+        alt="Avatar"
+        referrerPolicy="no-referrer"
+        width={150}
+        height={150}
+        className="h-32 w-32 rounded-full object-cover sm:h-[150px] sm:w-[150px]"
+        ref={(image) => {
+          // The browser can finish loading the server-rendered image before hydration.
+          if (googleAvatar && image?.complete && image.naturalWidth === 0) {
+            onAvatarError();
+          }
+        }}
+        onError={googleAvatar ? onAvatarError : undefined}
+      />
+      <h1 className="mt-3 mb-1 break-words text-center font-poppins text-2xl font-bold sm:text-3xl">
+        {userData.firstName} {userData.lastName}
+      </h1>
+      {userData.username && (
+        <p className="mt-1 break-all text-center font-poppins text-lg font-semibold sm:text-2xl">
+          {userData.username}
         </p>
-        {userData.username && (
-          <p className="font-semibold font-poppins text-2xl mt-1">{userData.username}</p>
-        )}
-        {userData.createdAt && (
-          <p className="font-poppins text-1xl">
-            joined{" "}
-            {new Date(userData.createdAt).toLocaleDateString("id-ID", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </p>
-        )}
-        <p className="font-poppins text-xl mt-2 text-center">
-          {userData.deskripsi
-            ? userData.deskripsi
-            : `Welcome to cookwizard ${userData.username || userData.firstName}!`}
+      )}
+      {userData.createdAt && (
+        <p className="mt-1 text-center font-poppins text-sm text-cw-primary sm:text-base">
+          joined{" "}
+          {new Date(userData.createdAt).toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })}
         </p>
-        {editing || requiresUsername ? (
-          <div>
-            {requiresUsername && (
-              <p className="my-3 font-poppins">Pilih username untuk mulai membuat resep.</p>
-            )}
-            <form className="flex flex-col items-start w-full">
+      )}
+      <p className="mt-3 max-w-prose break-words text-center font-poppins text-base sm:text-xl">
+        {userData.deskripsi
+          ? userData.deskripsi
+          : `Welcome to cookwizard ${userData.username || userData.firstName}!`}
+      </p>
+
+      {editing || requiresUsername ? (
+        <div className="mt-6 w-full max-w-[600px]">
+          {requiresUsername && (
+            <p className="mb-4 text-center font-poppins text-base">
+              Pilih username untuk mulai membuat resep.
+            </p>
+          )}
+          <form className="flex w-full flex-col gap-4">
+            <div className="flex w-full flex-col gap-2">
+              <label htmlFor="firstName" className="font-poppins text-sm">
+                First Name
+              </label>
               <input
                 type="text"
+                id="firstName"
                 name="firstName"
                 value={formData?.firstName ?? ""}
                 onChange={handleInputChange}
                 placeholder="First Name"
                 className={profileStyle.inputStyle}
               />
-              <div className="flex flex-col w-full my-2 space-y-3">
-                <label htmlFor="lastName" className="text-sm">
-                  Last Name
-                </label>
-                <input
-                  type="text"
-                  id="lastName"
-                  name="lastName"
-                  value={formData?.lastName ?? ""}
-                  onChange={handleInputChange}
-                  placeholder="Last Name"
-                  className={profileStyle.inputStyle}
-                />
-              </div>
-              <div className="flex flex-col w-full my-2 space-y-3">
-                <label htmlFor="username" className="text-sm">
-                  Username
-                </label>
-                <input
-                  type="text"
-                  id="username"
-                  name="username"
-                  value={formData?.username ?? ""}
-                  onChange={handleInputChange}
-                  placeholder="Username"
-                  className={profileStyle.inputStyle}
-                />
-              </div>
-              <div className="flex flex-col w-full my-2 space-y-3">
-                <label htmlFor="deskripsi" className="text-sm">
-                  Deskripsi
-                </label>
-                <textarea
-                  id="deskripsi"
-                  name="deskripsi"
-                  value={formData?.deskripsi ?? ""}
-                  onChange={handleInputChange}
-                  placeholder="Deskripsi"
-                  className={profileStyle.inputStyleDeskripsi}
-                />
-              </div>
-            </form>
-            <div className="flex justify-center items-center mt-4">
-              <button
-                type="button"
-                onClick={updateUser}
-                disabled={saving}
-                className={profileStyle.buttonStyle}
-              >
-                Simpan
-              </button>
             </div>
+            <div className="flex w-full flex-col gap-2">
+              <label htmlFor="lastName" className="font-poppins text-sm">
+                Last Name
+              </label>
+              <input
+                type="text"
+                id="lastName"
+                name="lastName"
+                value={formData?.lastName ?? ""}
+                onChange={handleInputChange}
+                placeholder="Last Name"
+                className={profileStyle.inputStyle}
+              />
+            </div>
+            <div className="flex w-full flex-col gap-2">
+              <label htmlFor="username" className="font-poppins text-sm">
+                Username
+              </label>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                value={formData?.username ?? ""}
+                onChange={handleInputChange}
+                placeholder="Username"
+                className={profileStyle.inputStyle}
+              />
+            </div>
+            <div className="flex w-full flex-col gap-2">
+              <label htmlFor="deskripsi" className="font-poppins text-sm">
+                Deskripsi
+              </label>
+              <textarea
+                id="deskripsi"
+                name="deskripsi"
+                value={formData?.deskripsi ?? ""}
+                onChange={handleInputChange}
+                placeholder="Deskripsi"
+                className={profileStyle.inputStyleDeskripsi}
+              />
+            </div>
+          </form>
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              onClick={updateUser}
+              disabled={saving}
+              aria-busy={saving}
+              className={profileStyle.buttonStyle}
+            >
+              Simpan
+            </button>
           </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => {
-              setFormData(userData);
-              setEditing(true);
-            }}
-            className="font-poppins text-[1.2rem] my-2 mt-4"
-          >
-            Edit Profil
-          </button>
-        )}
-        <div className="border border-black my-10  min-h-1 w-full bg-black max-w-[95vh]"></div>
-      </div>
-    </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setFormData(userData);
+            setEditing(true);
+          }}
+          className="mt-5 rounded-md border-2 border-cw-primary px-6 py-2 font-poppins text-base text-cw-background transition-colors hover:bg-cw-background hover:text-white sm:text-lg"
+        >
+          Edit Profil
+        </button>
+      )}
+      <div className="my-10 h-0.5 w-full max-w-[872px] bg-cw-background/80" />
+    </section>
   );
 };
